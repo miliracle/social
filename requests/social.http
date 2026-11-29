@@ -1,0 +1,25 @@
+@base = http://localhost:8081
+@handle = bob
+
+### Sign up
+# Run once per handle. Change @handle to sign up again.
+# @name alice
+POST {{base}}/users
+Content-Type: application/json
+
+{
+  "handle": "{{handle}}"
+}
+
+### Create a post
+# Run Sign up first so the REST client can read its token.
+POST {{base}}/posts
+Authorization: Bearer {{alice.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "body": "Hello from the social API!"
+}
+
+### List the user's posts
+GET {{base}}/users/{{handle}}/posts
