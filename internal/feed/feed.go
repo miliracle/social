@@ -49,8 +49,14 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.db.Query(ctx, `
 		select p.id, p.user_id, p.body, p.created_at
 		from follows f
-		join posts p on p.user_id = f.followee_id
-		where f.follower_id = $1 and p.id < $2
+		cross join lateral (
+			select id, user_id, body, created_at
+			from posts
+			where user_id = f.followee_id and id < $2
+			order by id desc
+			limit $3
+		) p
+		where f.follower_id = $1
 		order by p.id desc
 		limit $3`, users.ID(ctx), cursor, limit+1)
 	if err != nil {

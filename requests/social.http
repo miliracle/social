@@ -74,3 +74,8 @@ Authorization: Bearer {{alice.response.body.$.token}}
 ### Unfollow the target user
 DELETE {{base}}/users/{{targetHandle}}/follow
 Authorization: Bearer {{alice.response.body.$.token}}
+
+### A seeded user's feed (after make seed)
+# @name seeded
+GET {{base}}/feed?limit=2
+Authorization: Bearer seed-token-42
