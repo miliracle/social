@@ -1,5 +1,6 @@
 @base = http://localhost:8081
-@handle = bob
+@handle = central
+@targetHandle = bob
 
 ### Sign up
 # Run once per handle. Change @handle to sign up again.
@@ -23,3 +24,53 @@ Content-Type: application/json
 
 ### List the user's posts
 GET {{base}}/users/{{handle}}/posts
+
+### Sign up the user to follow
+# Run once per target handle. Use a different handle from @handle.
+# @name target
+POST {{base}}/users
+Content-Type: application/json
+
+{
+  "handle": "{{targetHandle}}"
+}
+
+### Create a post as the target user
+POST {{base}}/posts
+Authorization: Bearer {{target.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "body": "This post should appear in the follower's feed."
+}
+
+### Follow the target user
+# Run the first Sign up request to get the follower's token.
+POST {{base}}/users/{{targetHandle}}/follow
+Authorization: Bearer {{alice.response.body.$.token}}
+
+### List the home feed, page 1
+# @name feedPage1
+GET {{base}}/feed?limit=20
+Authorization: Bearer {{alice.response.body.$.token}}
+
+### List the home feed, page 2
+# Run after page 1 if has_next is true.
+# @name feedPage2
+GET {{base}}/feed?limit=20&cursor={{feedPage1.response.body.$.next_cursor}}
+Authorization: Bearer {{alice.response.body.$.token}}
+
+### List the home feed, page 3
+# Run after page 2 if has_next is true.
+# @name feedPage3
+GET {{base}}/feed?limit=20&cursor={{feedPage2.response.body.$.next_cursor}}
+Authorization: Bearer {{alice.response.body.$.token}}
+
+### List the home feed, page 4
+# Run after page 3 if has_next is true.
+GET {{base}}/feed?limit=20&cursor={{feedPage3.response.body.$.next_cursor}}
+Authorization: Bearer {{alice.response.body.$.token}}
+
+### Unfollow the target user
+DELETE {{base}}/users/{{targetHandle}}/follow
+Authorization: Bearer {{alice.response.body.$.token}}
