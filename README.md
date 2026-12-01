@@ -2,6 +2,8 @@
 
 Social is a learning project for exploring Go by building the backend of a small Facebook-inspired social network. It uses Go’s `net/http` package and PostgreSQL to implement user sign-up, text posts, following, and a home feed. The feed is also a way to practice cursor pagination and measure how SQL queries perform as the social graph grows.
 
+I’m using [this YouTube video](https://www.youtube.com/watch?v=FxtqnipBDFo) as a guide while building the project.
+
 ## Run locally
 
 You’ll need Go (see [go.mod](go.mod) for the required version), Make, and Docker with Compose.
