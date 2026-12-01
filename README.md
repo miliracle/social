@@ -11,6 +11,8 @@ I’m using [this YouTube video](https://www.youtube.com/watch?v=FxtqnipBDFo) as
 | [`3cf706c`](https://github.com/miliracle/social/commit/3cf706caffe102c190bdd661b92018560b98aa66) | Users and posts | Set up a Go HTTP API backed by PostgreSQL, apply schema migrations, and add sign-up and text posts. |
 | [`7490c47`](https://github.com/miliracle/social/commit/7490c47a07631c30aa511103919c5394d56d68d8) | Follows and home feed | Add follow and unfollow endpoints, cursor pagination for the feed, and PostgreSQL-backed integration tests. |
 | [`30b3ced`](https://github.com/miliracle/social/commit/30b3ced2a220fd0d36ecd7cd62eb00adb4439841) | Feed performance | Limit the number of posts read per author and measure feed performance with seeded data, k6, and PostgreSQL query plans. |
+| [`8c3d031`](https://github.com/miliracle/social/commit/8c3d031521df65740e7dfeb7e5345cffd63d9d03) | Redis for local development | Add Redis to Docker Compose and the Makefile, and update the k6 feed script, to prepare for a feed cache. |
+| [`efe9cd2`](https://github.com/miliracle/social/commit/efe9cd266e6a0a64d7ed8ce9b12238e30c53e3f9) | Redis feed timelines | Fan new posts out to each follower's Redis timeline, build timelines from PostgreSQL on read, serve the feed from Redis post ids with a PostgreSQL fallback, and reset a timeline when the user follows or unfollows. |
 
 ## Run locally
 
