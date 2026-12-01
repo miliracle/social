@@ -1,0 +1,35 @@
+# Social
+
+Social is a learning project for exploring Go by building the backend of a small Facebook-inspired social network. It uses Go’s `net/http` package and PostgreSQL to implement user sign-up, text posts, following, and a home feed. The feed is also a way to practice cursor pagination and measure how SQL queries perform as the social graph grows.
+
+## Run locally
+
+You’ll need Go (see [go.mod](go.mod) for the required version), Make, and Docker with Compose.
+
+```sh
+make up
+make run
+```
+
+`make up` starts PostgreSQL and waits for it to be ready. The API applies database migrations on startup and listens at `http://localhost:8081` by default. The Makefile supplies a local `DATABASE_URL` unless you set one yourself.
+
+## Try the API
+
+Open [requests/social.http](requests/social.http) in an editor with an HTTP request runner. Create two users, publish a post as the second user, then follow that user and fetch the first user’s feed. Sign-up returns the bearer token used by authenticated requests. To fetch another feed page, pass `next_cursor` as the `cursor` query parameter when `has_next` is true.
+
+| Method and path | Purpose | Bearer token |
+| --- | --- | --- |
+| `POST /users` | Sign up with a handle | No |
+| `POST /posts` | Publish a text post | Yes |
+| `GET /users/{handle}/posts` | List a user’s posts | No |
+| `POST /users/{handle}/follow` | Follow a user | Yes |
+| `DELETE /users/{handle}/follow` | Unfollow a user | Yes |
+| `GET /feed` | Read the paginated home feed | Yes |
+
+## Test and explore
+
+With PostgreSQL running, use `make test` to run the Go tests with the race detector. Feed integration tests use a separate `social_test` database.
+
+With the API running against a disposable local database, `make seed` **replaces existing users, posts, and follows** with sample data for 100,000 users. Run `make load` to benchmark the feed with k6, or `make explain U=42` to inspect the PostgreSQL query plan for user 42’s feed.
+
+Stop the API with Ctrl+C, then run `make down` to stop PostgreSQL and keep its data.
