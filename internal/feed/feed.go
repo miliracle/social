@@ -4,26 +4,36 @@ import (
 	"math"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/miliracle/my-social/internal/platform/httpx"
-	"github.com/miliracle/my-social/internal/posts"
+	"github.com/miliracle/my-social/internal/timeline"
 	"github.com/miliracle/my-social/internal/users"
 )
 
+// Post is a post as shown in a feed, with its author's handle.
+type Post struct {
+	ID        int64     `json:"id"`
+	Handle    string    `json:"handle"`
+	Body      string    `json:"body"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
 type Page struct {
-	Posts      []posts.Post `json:"posts"`
-	NextCursor *int64       `json:"next_cursor"`
-	HasNext    bool         `json:"has_next"`
+	Posts      []Post `json:"posts"`
+	NextCursor *int64 `json:"next_cursor"`
+	HasNext    bool   `json:"has_next"`
 }
 
 type Handler struct {
 	db *pgxpool.Pool
+	tl *timeline.Store
 }
 
-func New(db *pgxpool.Pool) *Handler {
-	return &Handler{db: db}
+func New(db *pgxpool.Pool, tl *timeline.Store) *Handler {
+	return &Handler{db: db, tl: tl}
 }
 
 // List returns a page of the caller's home feed, newest first.
@@ -46,25 +56,23 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ctx := r.Context()
+	ids, err := h.tl.Page(ctx, users.ID(ctx), cursor, limit+1)
+	if err != nil {
+		httpx.ServerError(w, r, err)
+		return
+	}
 	rows, err := h.db.Query(ctx, `
-		select p.id, p.user_id, p.body, p.created_at
-		from follows f
-		cross join lateral (
-			select id, user_id, body, created_at
-			from posts
-			where user_id = f.followee_id and id < $2
-			order by id desc
-			limit $3
-		) p
-		where f.follower_id = $1
-		order by p.id desc
-		limit $3`, users.ID(ctx), cursor, limit+1)
+		select p.id, u.handle, p.body, p.created_at
+		from posts p
+		join users u on u.id = p.user_id
+		where p.id = any($1)
+		order by p.id desc`, ids)
 	if err != nil {
 		httpx.ServerError(w, r, err)
 		return
 	}
 
-	posts, err := pgx.CollectRows(rows, pgx.RowToStructByPos[posts.Post])
+	posts, err := pgx.CollectRows(rows, pgx.RowToStructByPos[Post])
 	if err != nil {
 		httpx.ServerError(w, r, err)
 		return

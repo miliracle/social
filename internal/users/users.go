@@ -14,16 +14,18 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/miliracle/my-social/internal/platform/httpx"
+	"github.com/miliracle/my-social/internal/timeline"
 )
 
 var validateHandle = regexp.MustCompile(`^[a-z0-9_]{3,20}$`)
 
 type Handler struct {
 	db *pgxpool.Pool
+	tl *timeline.Store
 }
 
-func New(db *pgxpool.Pool) *Handler {
-	return &Handler{db: db}
+func New(db *pgxpool.Pool, tl *timeline.Store) *Handler {
+	return &Handler{db: db, tl: tl}
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {

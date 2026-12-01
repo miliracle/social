@@ -14,7 +14,9 @@ import (
 
 	"github.com/miliracle/my-social/internal/feed"
 	"github.com/miliracle/my-social/internal/platform/postgres"
+	"github.com/miliracle/my-social/internal/platform/redisx"
 	"github.com/miliracle/my-social/internal/posts"
+	"github.com/miliracle/my-social/internal/timeline"
 	"github.com/miliracle/my-social/internal/users"
 )
 
@@ -45,15 +47,23 @@ func run() error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
+	rdb, err := redisx.Connect(ctx, os.Getenv("REDIS_URL"))
+	if err != nil {
+		return fmt.Errorf("connect to redis: %w", err)
+	}
+	defer rdb.Close()
+
+	tl := timeline.New(pool, rdb)
+
 	mux := http.NewServeMux()
-	u := users.New(pool)
+	u := users.New(pool, tl)
 	mux.HandleFunc("POST /users", u.Create)
 	mux.HandleFunc("POST /users/{handle}/follow", u.Auth(u.Follow))
 	mux.HandleFunc("DELETE /users/{handle}/follow", u.Auth(u.Unfollow))
-	p := posts.New(pool)
+	p := posts.New(pool, tl)
 	mux.HandleFunc("POST /posts", u.Auth(p.Create))
 	mux.HandleFunc("GET /users/{handle}/posts", p.List)
-	f := feed.New(pool)
+	f := feed.New(pool, tl)
 	mux.HandleFunc("GET /feed", u.Auth(f.List))
 
 	srv := &http.Server{

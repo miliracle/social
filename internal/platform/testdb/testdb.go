@@ -8,8 +8,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/miliracle/my-social/internal/platform/postgres"
+	"github.com/miliracle/my-social/internal/platform/redisx"
 )
 
 // These URLs use the local Compose PostgreSQL instance (make up).
@@ -50,4 +52,19 @@ func New(t *testing.T) *pgxpool.Pool {
 		t.Fatalf("reset social_test: %v", err)
 	}
 	return pool
+}
+
+// Redis returns a client on database 1 of the Compose Redis, emptied. The API uses database 0.
+func Redis(t *testing.T) *redis.Client {
+	t.Helper()
+	ctx := context.Background()
+	rdb, err := redisx.Connect(ctx, "redis://localhost:6379/1")
+	if err != nil {
+		t.Fatalf("connect to redis (did you run make up?): %v", err)
+	}
+	t.Cleanup(func() { rdb.Close() })
+	if err := rdb.FlushDB(ctx).Err(); err != nil {
+		t.Fatalf("empty redis database 1: %v", err)
+	}
+	return rdb
 }

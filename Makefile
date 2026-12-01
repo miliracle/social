@@ -30,7 +30,7 @@ load:
 	docker compose run --rm -e VUS -e READERS k6 run "/load/$(S).js"
 
 # Show PostgreSQL scans and execution time for one user's feed.
-U ?= $(shell shuf -i 1-100000 -n 1)
+U ?= $(shell awk 'BEGIN { srand(); print int(rand() * 100000) + 1 }')
 explain:
 	@user_id="$(U)" && \
 		test -n "$$user_id" && \

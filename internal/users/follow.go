@@ -45,7 +45,11 @@ func (h *Handler) Follow(w http.ResponseWriter, r *http.Request) {
 		httpx.ServerError(w, r, err)
 		return
 	}
-
+	// Who they follow just changed, so their timeline is out of date. Forget it; the next read builds it again.
+	if err := h.tl.Drop(r.Context(), follower); err != nil {
+		httpx.ServerError(w, r, err)
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -63,6 +67,10 @@ func (h *Handler) Unfollow(w http.ResponseWriter, r *http.Request) {
 		httpx.ServerError(w, r, err)
 		return
 	}
-
+	// Who they follow just changed, so their timeline is out of date. Forget it; the next read builds it again.
+	if err := h.tl.Drop(r.Context(), ID(r.Context())); err != nil {
+		httpx.ServerError(w, r, err)
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
