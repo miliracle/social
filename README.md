@@ -4,6 +4,14 @@ Social is a learning project for exploring Go by building the backend of a small
 
 I’m using [this YouTube video](https://www.youtube.com/watch?v=FxtqnipBDFo) as a guide while building the project.
 
+## Roadmap by commit
+
+| Commit | Milestone | What it covers |
+| --- | --- | --- |
+| [`3cf706c`](https://github.com/miliracle/social/commit/3cf706caffe102c190bdd661b92018560b98aa66) | Users and posts | Set up a Go HTTP API backed by PostgreSQL, apply schema migrations, and add sign-up and text posts. |
+| [`7490c47`](https://github.com/miliracle/social/commit/7490c47a07631c30aa511103919c5394d56d68d8) | Follows and home feed | Add follow and unfollow endpoints, cursor pagination for the feed, and PostgreSQL-backed integration tests. |
+| [`30b3ced`](https://github.com/miliracle/social/commit/30b3ced2a220fd0d36ecd7cd62eb00adb4439841) | Feed performance | Limit the number of posts read per author and measure feed performance with seeded data, k6, and PostgreSQL query plans. |
+
 ## Run locally
 
 You’ll need Go (see [go.mod](go.mod) for the required version), Make, and Docker with Compose.
